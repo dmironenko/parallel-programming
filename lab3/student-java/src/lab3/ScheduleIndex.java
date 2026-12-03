@@ -9,11 +9,30 @@ final class ScheduleIndex {
     private final int[] destinations;
     private final int[] prices;
 
-    private final Integer[] flightsByAirport;
-    private final Integer[] flightsByRoute;
+    // aid=0 - A
+    // aid=1 - B
+    // aid=2 - C
 
+    // fid=0, rid=2 - A -> C (180)
+    // fid=1, rid=5 - B -> C (90)
+    // fid=2, rid=1 - A -> B (120)
+    // fid=3, rid=5 - A -> C (100)
+
+    // aid -> start
+    // [0, 3, 4, 4]
     private final int[] airportOffsets;
+    // start -> fid
+    // [3, 2, 0, 1]
+    //  A  A  A  B
+    private final Integer[] flightsByAirport;
+
+    // rid -> start
+    // [0, 0, 1, 3, 3, 3, 4, 4, 4, 4]
     private final int[] routeOffsets;
+    // start -> fid
+    // [2,   3, 0,  1]
+    // A->B  A->C   B->C
+    private final Integer[] flightsByRoute;  
 
     ScheduleIndex(Schedule schedule) {
         this.schedule = schedule;
