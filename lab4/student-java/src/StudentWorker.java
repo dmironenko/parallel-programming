@@ -11,7 +11,11 @@ final class StudentWorker {
     private static final int BATCH_SIZE = 256;
     private static final int WAIT_MILLIS = 5;
 
-    record Order(String id, String category, long amount, boolean paid) {}
+    record Order(String id, String category, long amount, boolean paid) {
+        String brokerKey() {
+            return URLEncoder.encode(id, StandardCharsets.UTF_8);
+        }
+    }
 
     static int partition(String category, int partitions) {
         return Math.floorMod(category.hashCode(), partitions);
@@ -48,6 +52,7 @@ final class StudentWorker {
                 return false;
             }
         }
+
         return !value.isEmpty();
     }
 
@@ -67,8 +72,7 @@ final class StudentWorker {
 
             String category = order.category();
             if (level == 1) {
-                String key = URLEncoder.encode(order.id(), StandardCharsets.UTF_8);
-                broker.append(partition(category, partitions), key, category, order.amount());
+                broker.append(partition(category, partitions), order.brokerKey(), category, order.amount());
             } else {
                 totals.merge(category, order.amount(), Math::addExact);
             }
